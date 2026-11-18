@@ -17,6 +17,9 @@ is not a BUY), and the Market agent is asked not to lean either way.
 With debate_flip (eval-v2-debate) an agent in Debate may change its signal
 when the rebuttal is strong (DEBATE_FLIP_MIN_REBUTTAL) and its new
 explanation passes the source check; otherwise Debate only lowers confidence.
+With standard_labels (eval-v3-labels) the MA crossover and MACD labels follow
+the textbook rule (short MA above long MA = buy, MACD above its signal line =
+buy) instead of CryptoTrade's reversed one; Bollinger and all else unchanged.
 Every item is on its own line so Debate/RCA can cite it. Signals map to
 actions BUY=+0.5, SELL=-0.5, NEUTRAL=0 (the paper's rule-baseline sizing).
 When a Debate/RCA explanation is rejected the rolled-back decision is still
@@ -102,7 +105,8 @@ def trend_lines(prices, index):
             f"Consecutive daily opens {'above' if above else 'below'} MA50: {count}"]
 
 
-def build_inputs(date, prices=None, txn_stats=None, data_dir=DATA_DIR, trend_context=False, debias=False):
+def build_inputs(date, prices=None, txn_stats=None, data_dir=DATA_DIR, trend_context=False, debias=False,
+                 standard_labels=False):
     """Agent inputs for a decision at the open of `date` (YYYY-MM-DD)."""
     asset, src = asset_info(), sources()
     prices = prices or load_prices(data_dir)
@@ -113,7 +117,8 @@ def build_inputs(date, prices=None, txn_stats=None, data_dir=DATA_DIR, trend_con
     previous = (dt.date.fromisoformat(date) - dt.timedelta(days=1)).isoformat()
     before = (dt.date.fromisoformat(date) - dt.timedelta(days=2)).isoformat()
 
-    signals = {"short_long_ma_signal": slma_signal(day), "macd_signal": macd_signal(day),
+    signals = {"short_long_ma_signal": slma_signal(day, standard_labels),
+               "macd_signal": macd_signal(day, standard_labels),
                "bollinger_bands_signal": bollinger_signal(day, day["open"])}
     rsi14 = _rsi(opens, 14)
     market_lines = [f"{asset['label']} daily open prices up to the decision time ({date} 00:00 UTC); newest last."]
@@ -174,7 +179,9 @@ def decide_day(date, inputs, threshold=DEFAULT_CONFLICT_THRESHOLD, day_budget=90
     llm.set_deadline(day_budget)
     try:
         outputs = []
-        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+        # OURS_SPECIALIST_WORKERS=1 for servers that run out of memory on parallel requests.
+        workers = int(os.getenv("OURS_SPECIALIST_WORKERS", "3"))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
             futures = [(name, pool.submit(module.run, inputs[name], ref)) for name, module in AGENTS]
             for name, future in futures:
                 try:
@@ -286,7 +293,7 @@ def ablations(days):
 
 
 def run_window(window_dates, out_dir, threshold=DEFAULT_CONFLICT_THRESHOLD, day_budget=900, limit_days=None,
-               log=print, trend_context=False, debias=False, debate_flip=False):
+               log=print, trend_context=False, debias=False, debate_flip=False, standard_labels=False):
     out_dir = Path(out_dir)
     (out_dir / "days").mkdir(parents=True, exist_ok=True)
     stats = install_call_cache(out_dir / "calls")
@@ -298,7 +305,8 @@ def run_window(window_dates, out_dir, threshold=DEFAULT_CONFLICT_THRESHOLD, day_
             continue
         started = time.monotonic()
         try:
-            day = decide_day(date, build_inputs(date, prices, txn_stats, trend_context=trend_context, debias=debias),
+            day = decide_day(date, build_inputs(date, prices, txn_stats, trend_context=trend_context, debias=debias,
+                                                standard_labels=standard_labels),
                              threshold, day_budget, debate_flip)
         except ValueError as exc:
             day = {"date": date, "status": "data_error", "reason": str(exc), "action": 0.0}
@@ -319,7 +327,7 @@ def run_window(window_dates, out_dir, threshold=DEFAULT_CONFLICT_THRESHOLD, day_
     for day in days.values():
         statuses[day["status"]] = statuses.get(day["status"], 0) + 1
     summary = {"window": list(window_dates), "threshold": threshold, "trend_context": trend_context, "debias": debias,
-               "debate_flip": debate_flip,
+               "debate_flip": debate_flip, "standard_labels": standard_labels,
                "trading_days": len(trading_days),
                "decided_days": len(days), "status_counts": statuses,
                "debate_days": sum(bool((d.get("validation") or {}).get("conflict_detected")) for d in days.values()),

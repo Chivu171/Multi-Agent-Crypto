@@ -167,6 +167,28 @@ def test_debias_adds_earlier_headlines_and_notes_only():
     assert {k: v for k, v in debiased["market"].items() if k != "task_note"} == base["market"]
 
 
+def test_standard_labels_flip_only_ma_crossover_and_macd():
+    prices = ours.load_prices()
+    flip = {"buy": "sell", "sell": "buy", "hold": "hold"}
+    for date in ("2023-10-10", "2023-05-20", "2023-07-15"):
+        base = ours.build_inputs(date, prices)
+        std = ours.build_inputs(date, prices, standard_labels=True)
+        for key in ("short_long_ma_signal", "macd_signal"):
+            assert std["market"]["technical"][key] == flip[base["market"]["technical"][key]]
+        assert std["market"]["technical"]["bollinger_bands_signal"] == base["market"]["technical"]["bollinger_bands_signal"]
+        changed = [(a, b) for a, b in zip(base["market"]["summary_text"].splitlines(),
+                                          std["market"]["summary_text"].splitlines()) if a != b]
+        assert all(a.split(":")[0] in ("short_long_ma_signal", "macd_signal") for a, _ in changed)
+        # Financial and Sentiment prompts are byte-identical, so their cached calls replay
+        assert std["financial"] == base["financial"] and std["sentiment"] == base["sentiment"]
+
+
+def test_standard_labels_follow_the_textbook_direction():
+    day = {"SMA_15": 110.0, "SMA_20": 100.0, "MACD": 2.0, "Signal_Line": 1.0}
+    assert (ours.slma_signal(day), ours.macd_signal(day)) == ("sell", "sell")  # upstream
+    assert (ours.slma_signal(day, True), ours.macd_signal(day, True)) == ("buy", "buy")
+
+
 def test_task_note_goes_before_the_quoted_data(monkeypatch):
     from agents import sentiment_agent
     seen = {}

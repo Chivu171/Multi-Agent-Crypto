@@ -121,22 +121,21 @@ def load_news(date, data_dir=DATA_DIR):
     return news
 
 
-def macd_signal(day):
+_FLIP = {"buy": "sell", "sell": "buy", "hold": "hold"}
+
+
+def macd_signal(day, standard=False):
     # Upstream convention (kept for fidelity): MACD below its signal line = buy.
-    if day["MACD"] < day["Signal_Line"]:
-        return "buy"
-    if day["MACD"] > day["Signal_Line"]:
-        return "sell"
-    return "hold"
+    # Upstream's own comment and the textbook rule say the opposite; standard=True uses that.
+    signal = "buy" if day["MACD"] < day["Signal_Line"] else "sell" if day["MACD"] > day["Signal_Line"] else "hold"
+    return _FLIP[signal] if standard else signal
 
 
-def slma_signal(day):
+def slma_signal(day, standard=False):
     # Upstream eth_env.py (commented out there): SMA15 above SMA20 = sell.
-    if day["SMA_15"] > day["SMA_20"]:
-        return "sell"
-    if day["SMA_15"] < day["SMA_20"]:
-        return "buy"
-    return "hold"
+    # Upstream's SLMA rule baseline uses the golden cross (short above long = buy); standard=True uses that.
+    signal = "sell" if day["SMA_15"] > day["SMA_20"] else "buy" if day["SMA_15"] < day["SMA_20"] else "hold"
+    return _FLIP[signal] if standard else signal
 
 
 def bollinger_signal(day, price):

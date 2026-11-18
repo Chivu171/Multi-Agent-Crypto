@@ -11,6 +11,7 @@ Outputs go to outputs/baselines/cryptotrade/<window>/ (BTC) or outputs/baselines
 """
 import argparse
 import json
+import os
 from pathlib import Path
 
 from baselines.cryptotrade.agent import VARIANTS, CachedLLM, run_agent
@@ -30,7 +31,8 @@ def main():
                         help="paper = method as described in the paper (default); code = released code")
     parser.add_argument("--model", help="Default: $CRYPTOTRADE_MODEL or openai/gpt-4o")
     parser.add_argument("--threshold", type=float, help="ours: Conflict Analyzer threshold (default 0.4)")
-    parser.add_argument("--day-budget", type=float, default=900, help="ours: seconds per trading day")
+    parser.add_argument("--day-budget", type=float, default=float(os.getenv("OURS_DAY_BUDGET", "900")),
+                        help="ours: seconds per trading day (default $OURS_DAY_BUDGET or 900)")
     parser.add_argument("--limit-days", type=int, help="ours: only the first N trading days (pilot)")
     parser.add_argument("--trend-context", action="store_true",
                         help="ours: Market agent also sees 30-day return and MA50 distance/run (eval-v2-trend)")
@@ -38,6 +40,8 @@ def main():
                         help="ours: Sentiment compares with earlier headlines, Market asked not to lean (eval-v2-bias)")
     parser.add_argument("--debate-flip", action="store_true",
                         help="ours: agents may change signal in Debate on a strong, verified rebuttal (eval-v2-debate)")
+    parser.add_argument("--standard-labels", action="store_true",
+                        help="ours: MA crossover and MACD labels use the textbook direction, not upstream's (eval-v3-labels)")
     args = parser.parse_args()
     set_asset(args.asset)
     start, end = {**WINDOWS, **DEV_WINDOWS}[args.window]
@@ -62,9 +66,10 @@ def main():
         suffix += "_trend" if args.trend_context else ""
         suffix += "_debias" if args.debias else ""
         suffix += "_flip" if args.debate_flip else ""
+        suffix += "_stdlabels" if args.standard_labels else ""
         summary = run_window((start, end), out / f"ours{suffix}__{model}", threshold, args.day_budget,
                              args.limit_days, log=lambda m: print(m, flush=True), trend_context=args.trend_context,
-                             debias=args.debias, debate_flip=args.debate_flip)
+                             debias=args.debias, debate_flip=args.debate_flip, standard_labels=args.standard_labels)
         print(json.dumps({k: summary[k] for k in ("status_counts", "debate_days", "debate_flips", "explanation_rejected_days",
                                                    "results")}, indent=2))
         return
