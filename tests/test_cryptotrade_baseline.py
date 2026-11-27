@@ -123,3 +123,16 @@ def test_asset_wording_never_rewrites_news_content():
     news_prompt = History(state, **PROFILES["paper"]).prompts()[1]
     assert "ETH ETF filing" in news_prompt and "ETH rallies" in news_prompt
     assert news_prompt.startswith("You are a BTC cryptocurrency")
+
+
+def test_standard_labels_flip_only_ma_crossover_and_macd_in_env():
+    flip = {"buy": "sell", "sell": "buy", "hold": "hold"}
+    base, std = TradingEnv(*WINDOWS["bull"]), TradingEnv(*WINDOWS["bull"], standard_labels=True)
+    states = [(base.reset(), std.reset())]
+    for _ in range(5):
+        states.append((base.step(0.5)[0], std.step(0.5)[0]))
+    for a, b in states:
+        for key in ("short_long_ma_signal", "macd_signal"):
+            assert b["technical"][key] == flip[a["technical"][key]]
+        assert b["technical"]["bollinger_bands_signal"] == a["technical"]["bollinger_bands_signal"]
+        assert {k: v for k, v in b.items() if k != "technical"} == {k: v for k, v in a.items() if k != "technical"}

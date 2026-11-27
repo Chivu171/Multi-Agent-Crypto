@@ -74,9 +74,9 @@ class CachedLLM:
         return content
 
 
-def run_agent(starting_date, ending_date, ask, variant="full", out_dir=None, profile="paper"):
+def run_agent(starting_date, ending_date, ask, variant="full", out_dir=None, profile="paper", standard_labels=False):
     flags = VARIANTS[variant]
-    env = TradingEnv(starting_date, ending_date)
+    env = TradingEnv(starting_date, ending_date, standard_labels=standard_labels)
     state = env.reset()
     prof = dict(PROFILES[profile])
     if profile == "paper":  # the paper profile names the traded asset; the code profile always says "ETH"
@@ -104,7 +104,7 @@ def run_agent(starting_date, ending_date, ask, variant="full", out_dir=None, pro
             correct += (action > 0) == went_up
         steps.append({"date": info["today"], "action": action, "net_worth": state["net_worth"],
                       "today_roi": state["today_roi"], "trader": trader})
-    result = {"variant": variant, "profile": profile, "starting_date": starting_date, "ending_date": ending_date,
+    result = {"variant": variant, "profile": profile, "standard_labels": standard_labels, "starting_date": starting_date, "ending_date": ending_date,
               "total_return": state["roi"], "sharpe": sharpe(returns), "days": len(returns),
               "direction_accuracy": correct / directional if directional else None,
               "directional_days": directional}

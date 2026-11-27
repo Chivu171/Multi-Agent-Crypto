@@ -157,7 +157,8 @@ def parse_action(action):
 
 
 class TradingEnv:
-    def __init__(self, starting_date, ending_date, data_dir=DATA_DIR):
+    def __init__(self, starting_date, ending_date, data_dir=DATA_DIR, standard_labels=False):
+        self.standard_labels = standard_labels
         self.data = [d for d in load_prices(data_dir) if starting_date <= d["date"] <= ending_date]
         if len(self.data) < 2:
             raise ValueError("Window needs at least two days")
@@ -180,8 +181,8 @@ class TradingEnv:
             "cash": self.cash, "eth_held": self.coin_held, "open": next_open,
             "net_worth": net_worth, "roi": roi, "today_roi": today_roi,
             # All three upstream signals; the prompt profile decides which are shown.
-            "technical": {"short_long_ma_signal": slma_signal(next_day),
-                          "macd_signal": macd_signal(next_day),
+            "technical": {"short_long_ma_signal": slma_signal(next_day, self.standard_labels),
+                          "macd_signal": macd_signal(next_day, self.standard_labels),
                           "bollinger_bands_signal": bollinger_signal(next_day, next_open)},
             "txnstat": txn, "news": load_news(key, self.data_dir), "date": today["time_open"],
         }

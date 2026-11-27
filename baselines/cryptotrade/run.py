@@ -41,7 +41,7 @@ def main():
     parser.add_argument("--debate-flip", action="store_true",
                         help="ours: agents may change signal in Debate on a strong, verified rebuttal (eval-v2-debate)")
     parser.add_argument("--standard-labels", action="store_true",
-                        help="ours: MA crossover and MACD labels use the textbook direction, not upstream's (eval-v3-labels)")
+                        help="ours/agent: MA crossover and MACD labels use the textbook direction, not upstream's (eval-v3-labels)")
     args = parser.parse_args()
     set_asset(args.asset)
     start, end = {**WINDOWS, **DEV_WINDOWS}[args.window]
@@ -80,8 +80,10 @@ def main():
     print(f"{args.profile}/{args.variant} on {args.window}: {days} trading days x {per_day} calls = {days * per_day} "
           f"calls (cached ones are free); model {ask.model}", flush=True)
     # The model is part of the path so runs with different models never overwrite each other.
-    run_dir = out / f"agent_{args.profile}_{args.variant}__{ask.model.replace('/', '_')}"
-    result = run_agent(start, end, ask, args.variant, out_dir=run_dir, profile=args.profile)
+    labels = "_stdlabels" if args.standard_labels else ""
+    run_dir = out / f"agent_{args.profile}_{args.variant}{labels}__{ask.model.replace('/', '_')}"
+    result = run_agent(start, end, ask, args.variant, out_dir=run_dir, profile=args.profile,
+                       standard_labels=args.standard_labels)
     result.update(model=ask.model, reasoning_effort=ask.reasoning_effort,
                   new_calls=ask.new_calls, cached_calls=ask.cached_calls, usage=ask.usage)
     (run_dir / "result.json").write_text(json.dumps(result, indent=2))
