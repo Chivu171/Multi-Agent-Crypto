@@ -10,12 +10,14 @@ trên cùng dữ liệu, cùng môi trường giao dịch và cùng mô hình ng
 
 Câu trả lời cho bốn câu hỏi nghiên cứu:
 \begin{description}[leftmargin=1.2cm,style=nextline]
-  \item[RQ1] Hệ thống đề xuất chưa vượt CryptoTrade đầy đủ, cả trên tập kiểm thử (+0,38\% so với +5,71\%) lẫn trên tập
+  \item[RQ1] Hệ thống đề xuất chưa vượt CryptoTrade đầy đủ, cả trên tập kiểm thử (+0,37\% so với +5,71\%) lẫn trên tập
   phát triển gồm 145 ngày khác (+8,60\% so với +11,95\%); nó xấp xỉ phiên bản CryptoTrade chỉ dùng dữ liệu thị trường.
   Thứ hạng lặp lại trên hai tập dữ liệu, nhưng chênh lệch không có ý nghĩa thống kê (bootstrap, $p=0{,}24$ khi gộp sáu
   đoạn): kết luận đúng là hệ thống đề xuất không vượt CryptoTrade, chưa thể nói là kém hơn. Trên ETH thứ hạng đảo
   ngược: hệ thống đề xuất cao hơn CryptoTrade 7,85 điểm trên tập kiểm thử ($p=0{,}072$), vì CryptoTrade vẫn mua ở 83\%
-  số ngày có hướng trong các giai đoạn giá giảm.
+  số ngày có hướng trong các giai đoạn giá giảm. Chạy lại trên máy thứ hai với bản lượng tử hóa khác, kết quả BTC lặp
+  lại nhưng thứ hạng trên ETH thì không (CryptoTrade +2,55\% so với hệ thống đề xuất $-$2,36\% trên tập kiểm thử), nên
+  thứ hạng giữa hai hệ thống khi chênh lệch nhỏ không đáng tin cậy.
   \item[RQ2] Trên tập kiểm thử, giá trị của từng nguồn đổi dấu theo giai đoạn thị trường, nhưng quy luật này không lặp
   lại trên tập phát triển. Đo trực tiếp, cả ba agent đoán hướng gần như ngẫu nhiên (45--48\%) và bị lệch phe: Sentiment
   Agent nói BUY khoảng 80\% số lần, còn Market Agent đọc theo nghĩa đen các nhãn chỉ báo bị đảo trong dữ liệu
@@ -36,7 +38,10 @@ Câu trả lời cho bốn câu hỏi nghiên cứu:
   Trọng tài theo thành tích của agent khi mâu thuẫn (khám phá) làm tỷ lệ đúng tăng từ 49,6\% lên 52,3\% trên BTC nhưng
   làm lợi suất giảm; kiểm chứng đăng ký trước trên ETH bác bỏ nó (tỷ lệ đúng giảm từ 52,3\% xuống 46,9\%, khoảng tin cậy
   95\% của chênh lệch $[-9{,}5; -1{,}4]$). Luật không bao giờ SELL, cố định từ BTC, vượt CryptoTrade có ý nghĩa thống kê
-  trên ETH ($p=0{,}002$ trên tập kiểm thử) và ngang Buy \& Hold.
+  trên ETH ($p=0{,}002$ trên tập kiểm thử) và ngang Buy \& Hold. Sửa hai nhãn chỉ báo bị đảo của CryptoTrade về quy ước
+  chuẩn cho Market Agent làm lợi suất trên tập kiểm thử tăng từ $-$0,45\% lên +5,69\% (máy thứ hai) nhưng trên tập phát
+  triển giảm từ +8,46\% xuống +0,95\%, gộp sáu đoạn không đổi ($p=0{,}92$): nhãn chuẩn chỉ thắng ở đợt tăng giá đều và
+  thua ở các đợt tăng giá giật mạnh.
 \end{description}
 
 Các kết quả này cho thấy việc xử lý mâu thuẫn tường minh có tác dụng giảm rủi ro và tăng khả năng giải thích (mỗi lập
@@ -48,8 +53,10 @@ năm BTC tăng giá. Ngược lại, chuỗi lệnh của hệ thống đề xu�
 độ tin cậy làm tỷ lệ đúng tăng nhưng lợi suất giảm: độ chính xác và lợi suất có thể đi ngược nhau, nên đánh giá agent
 giao dịch cần tách phần đến từ mức tiếp xúc khỏi phần đến từ dự đoán. Kiểm chứng trên ETH củng cố kết luận này: các
 phát hiện về khả năng dự đoán, độ lệch của CryptoTrade và nhãn chỉ báo bị đảo đều lặp lại, còn thứ hạng giữa hai hệ thống
-đảo chiều theo diễn biến giá; đồng thời quy luật duy nhất tìm được sau khi xem dữ liệu (trọng tài theo độ tin cậy) không
-đứng vững khi kiểm tra trên dữ liệu mới.
+đảo chiều theo diễn biến giá (và theo cả bản lượng tử hóa của mô hình); đồng thời quy luật duy nhất tìm được sau khi xem
+dữ liệu (trọng tài theo độ tin cậy) không đứng vững khi kiểm tra trên dữ liệu mới. Thí nghiệm sửa nhãn chỉ báo dẫn tới
+một giả thuyết cụ thể hơn cho bước tiếp theo: tín hiệu theo xu hướng và tín hiệu đánh ngược xu hướng mỗi loại chỉ tốt ở
+một kiểu thị trường, nên yếu tố quyết định có thể là việc nhận diện đúng chế độ thị trường (có xu hướng hay dao động).
 
 \section{Hạn chế}
 \begin{itemize}
@@ -63,13 +70,18 @@ phát hiện về khả năng dự đoán, độ lệch của CryptoTrade và nh
   \item Hệ số phạt thời gian trong Mediator vô tình làm giảm khoảng 60\% trọng số của on-chain và tin tức so với dữ liệu
   giá (Mục~\ref{sec:mediator}).
   \item Thời gian chạy của hệ thống đề xuất gấp khoảng 5 lần CryptoTrade đầy đủ.
+  \item Kết quả nhạy với bản lượng tử hóa của mô hình: đổi sang bản lượng tử hóa khác làm thứ hạng trên ETH đảo chiều,
+  trong khi mỗi cấu hình chỉ được chạy một lần.
 \end{itemize}
 
 \section{Hướng phát triển}
 \paragraph{Trong ngắn hạn.}
 \begin{itemize}
-  \item Trình bày nhãn chỉ báo theo quy ước chuẩn (hoặc giá trị thô) cho Market Agent, chạy lại trên tập phát triển và
-  chạy cả CryptoTrade với cùng cách trình bày để so sánh công bằng.
+  \item Kiểm chứng giả thuyết chế độ thị trường trên dữ liệu đã có, không cần chạy lại mô hình: với từng ngày, đo độ
+  mượt của giá trong 20 ngày trước đó, xem nhãn chuẩn có thắng ở những ngày thị trường mượt và thua ở những ngày thị
+  trường giật hay không; sau đó thử luật chọn cách đọc chỉ báo theo chế độ thị trường, với ngưỡng chọn trên tập phát
+  triển và đánh giá một lần trên tập kiểm thử.
+  \item Chạy phiên bản nhãn chuẩn trên ETH.
 \end{itemize}
 
 \paragraph{Trong dài hạn.}

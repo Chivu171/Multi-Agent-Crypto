@@ -78,6 +78,18 @@ Bollinger(20, 2) & 2,97\% / 0,15 & $-$3,19\% / $-$0,05 & $-$1,17\% / $-$0,03 \\
 \end{tabular}
 \end{table}
 
+\paragraph{Nhãn chỉ báo bị đảo trong CryptoTrade.} Khi đối chiếu mã gốc (Xtra-Computing/CryptoTrade, commit
+\texttt{210da73}) với bài báo, đề tài xác nhận hai nhãn chỉ báo mà agent được xem bị gắn ngược với quy ước thông thường:
+đường trung bình 15 ngày nằm trên đường 20 ngày được ghi là ``sell'', và MACD nằm dưới đường tín hiệu được ghi là ``buy''.
+Ba bằng chứng cho thấy đây là lỗi chứ không phải chủ ý: (1) chú thích của chiến lược luật MACD trong mã gốc ghi ``MACD cắt
+lên đường tín hiệu là mua'' nhưng mã lại mua khi MACD nằm dưới đường tín hiệu, giống nhãn đưa cho agent; còn nhãn đường
+trung bình trái với chiến lược luật SLMA của chính tác giả (đường ngắn nằm trên đường dài là mua); (2) lợi suất của chiến lược luật MACD trong Bảng~2 của bài báo (+13,57\% / $-$6,71\% /
+$-$9,51\%, Bảng~\ref{tab:rules}) chỉ tái hiện được với quy ước đảo, quy ước chuẩn cho +17,84\% / +3,00\% / $-$9,69\%; (3) ví
+dụ ở phụ lục của bài báo cho thấy cả hai nhãn ghi ``buy'' trong khi giá ETH đã giảm 5--8\% sau 20 ngày, và agent kết luận
+``các chỉ báo đều gợi ý mua''. Bản công khai chỉ đưa nhãn MACD vào lời nhắc (hai nhãn kia bị tắt), còn ví dụ trong bài
+có đủ ba nhãn. Đề tài giữ nguyên các nhãn này cho CryptoTrade vì đây là baseline đã công bố; ảnh hưởng của chúng tới hệ
+thống đề xuất được phân tích ở Mục~\ref{sec:signal-analysis} và Mục~\ref{sec:std-labels}.
+
 \paragraph{Agent CryptoTrade trên mô hình cục bộ.} Bảng~\ref{tab:ct-repro} so sánh agent CryptoTrade chạy trên mô
 hình của đề tài với số liệu GPT-4 trong bài báo. Bản đầy đủ bám sát số liệu gốc (+30,47\% so với +26,35\% khi tăng giá;
 trùng $-$11,72\% khi giảm giá), cho thấy bản cài đặt lại tái hiện đúng hành vi của phương pháp và mô hình cục bộ đủ năng
@@ -105,7 +117,7 @@ cố định; khớp lệnh tại giá mở cửa.
 
 \paragraph{Mô hình ngôn ngữ.} Cả hai hệ thống dùng chung \texttt{google/gemma-4-26b-a4b-qat} (lượng tử hóa 4-bit) chạy
 cục bộ qua LM Studio trên MacBook M1 Pro 32 GB, tắt chế độ suy luận mở rộng, temperature 0. Mọi lời gọi được lưu
-đệm để chạy lại cho kết quả giống hệt.
+đệm để chạy lại cho kết quả giống hệt. Trừ Mục~\ref{sec:second-machine}, mọi số liệu trong chương này đến từ máy này.
 
 \paragraph{Các cấu hình so sánh.}
 \begin{itemize}
@@ -127,7 +139,7 @@ Bảng~\ref{tab:main} và Hình~\ref{fig:returns} trình bày kết quả chính
 
 \begin{table}[H]
 \centering
-\caption{Lợi suất tổng (\%) và Sharpe (trong ngoặc) trên ba giai đoạn}
+\caption{Lợi suất tổng (\%) và Sharpe (trong ngoặc) trên ba giai đoạn; trung bình tính từ giá trị chưa làm tròn}
 \label{tab:main}
 \small
 \begin{tabular}{lrrrr}
@@ -140,11 +152,11 @@ SLMA (luật) & +38,53 (0,25) & $-$3,14 ($-$0,05) & $-$7,68 ($-$0,09) & +9,24 \\
 CryptoTrade đầy đủ & +30,47 (0,23) & $-$1,63 ($-$0,01) & $-$11,72 ($-$0,13) & \textbf{+5,71} \\
 CryptoTrade chỉ thị trường & $-$3,31 ($-$0,07) & +1,76 (0,03) & $-$8,49 ($-$0,10) & $-$3,35 \\
 \midrule
-\textbf{Đề xuất đầy đủ} & +16,14 (0,19) & +1,62 (0,03) & $-$16,63 ($-$0,23) & +0,38 \\
+\textbf{Đề xuất đầy đủ} & +16,14 (0,19) & +1,62 (0,03) & $-$16,63 ($-$0,23) & +0,37 \\
 \quad không tranh biện & +13,53 (0,16) & +1,60 (0,03) & $-$18,36 ($-$0,24) & $-$1,08 \\
 \quad Market + Sentiment & +12,00 (0,16) & +2,57 (0,04) & $-$12,55 ($-$0,17) & +0,67 \\
 \quad Market + Financial & +2,12 (0,04) & +6,51 (0,09) & $-$18,62 ($-$0,25) & $-$3,33 \\
-\quad chỉ Market & +3,09 (0,06) & +2,61 (0,04) & $-$10,01 ($-$0,15) & $-$1,44 \\
+\quad chỉ Market & +3,09 (0,06) & +2,61 (0,04) & $-$10,01 ($-$0,15) & $-$1,43 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -175,12 +187,12 @@ CryptoTrade chỉ thị trường & $-$3,31 ($-$0,07) & +1,76 (0,03) & $-$8,49 (
 \label{fig:returns}
 \end{figure}
 
-\paragraph{So với CryptoTrade đầy đủ.} Trên cùng ba nguồn dữ liệu, hệ thống đề xuất có lợi suất trung bình +0,38\%,
+\paragraph{So với CryptoTrade đầy đủ.} Trên cùng ba nguồn dữ liệu, hệ thống đề xuất có lợi suất trung bình +0,37\%,
 thấp hơn CryptoTrade đầy đủ (+5,71\%) và Buy \& Hold (+7,74\%). Hệ thống đề xuất chỉ tốt hơn ở giai đoạn đi ngang
 (+1,62\% so với $-$1,63\%). Như vậy, \emph{với câu hỏi RQ1, kiến trúc đề xuất ở dạng hiện tại chưa vượt được cách gộp
 ngầm của CryptoTrade}.
 
-\paragraph{So với CryptoTrade chỉ dùng dữ liệu thị trường.} Hệ thống đề xuất tốt hơn về trung bình (+0,38\% so với
+\paragraph{So với CryptoTrade chỉ dùng dữ liệu thị trường.} Hệ thống đề xuất tốt hơn về trung bình (+0,37\% so với
 $-$3,35\%), nhưng lợi thế đến hoàn toàn từ giai đoạn tăng giá (+16,14\% so với $-$3,31\%); ở giai đoạn giảm giá hệ thống
 kém hơn ($-$16,63\% so với $-$8,49\%).
 
@@ -395,7 +407,8 @@ tuần tốt hơn ngẫu nhiên; tỷ lệ đúng hướng hằng ngày không �
 
 \section{Các cải tiến dựa trên phân tích (RQ4)}
 \label{sec:improve}
-Từ các phát hiện trên, đề tài thử tám hướng cải tiến. Năm hướng chỉ thay đổi bước tổng hợp nên được tính lại từ các
+Từ các phát hiện trên, đề tài thử tám hướng cải tiến (hướng thứ chín, sửa nhãn chỉ báo, được trình bày ở
+Mục~\ref{sec:std-labels} vì chạy trên máy thứ hai). Năm hướng chỉ thay đổi bước tổng hợp nên được tính lại từ các
 nhận định đã lưu (không gọi lại mô hình): ba hướng ở Bảng~\ref{tab:offline-variants}, luật SELL bất đối xứng và trọng tài
 theo độ tin cậy; ba hướng còn lại thay đổi chính các agent hoặc bước tranh biện nên phải chạy lại mô hình. Quy trình
 chung: chọn cấu hình tốt nhất trên tập phát triển (theo lợi suất trung bình, Sharpe để phân định), sau đó đánh giá trên
@@ -704,6 +717,130 @@ khi gộp ($p=0{,}59$), ngược với BTC. Cả hai thứ hạng đều chưa c
 giải thích chung: thứ hạng giữa hai hệ thống được quyết định bởi mức tiếp xúc thị trường trong giai đoạn đánh giá, không
 phải bởi khả năng dự đoán.
 
+\section{Chạy lại trên máy thứ hai và sửa nhãn chỉ báo}
+\label{sec:second-machine}
+Từ 11/2026, toàn bộ thí nghiệm chính được chạy lại trên một máy Windows, cũng qua LM Studio và cùng mô hình Gemma 4 26B
+A4B nhưng là bản lượng tử hóa khác (GGUF Q4\_0 của lmstudio-community), ngữ cảnh 16.384 token. Cả hai hệ thống chạy
+đúng mã eval-v1 trên sáu đoạn của BTC và sáu đoạn của ETH. Số liệu hai máy được báo cáo riêng, không trộn lẫn.
+
+\subsection{Kết quả trên máy thứ hai}
+\begin{table}[H]
+\centering
+\caption{Lợi suất trung bình (\%) trên máy Windows, trong ngoặc là số liệu trên Mac ở các mục trước}
+\label{tab:second-machine}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Cấu hình & BTC dev & BTC kiểm thử & ETH dev & ETH kiểm thử \\
+\midrule
+CryptoTrade đầy đủ & +9,37 (+11,95) & +4,36 (+5,71) & +1,60 (+7,07) & +2,55 ($-$8,67) \\
+CryptoTrade chỉ thị trường & +8,10 (+8,83) & $-$0,70 ($-$3,35) & +3,26 (--) & +3,11 (--) \\
+\midrule
+Đề xuất đầy đủ & +8,46 (+8,60) & $-$0,45 (+0,37) & +2,55 (+3,73) & $-$2,36 ($-$0,81) \\
+\quad không tranh biện & +8,69 (+9,03) & $-$0,16 ($-$1,08) & +3,52 (+2,79) & $-$3,25 ($-$2,19) \\
+\quad Market + Sentiment & +10,90 (+11,44) & +1,07 (+0,67) & +7,31 (+7,29) & +3,88 (+3,51) \\
+\quad Market + Financial & +11,53 (+10,44) & $-$2,64 ($-$3,33) & +3,01 (+0,84) & $-$2,23 ($-$1,85) \\
+\quad chỉ Market & +12,98 (+12,44) & $-$0,94 ($-$1,43) & +5,32 (+3,78) & +1,83 (+3,23) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:second-machine} cho thấy hai loại kết quả:
+\begin{itemize}
+  \item \textbf{Lặp lại trên cả hai máy}: trên BTC, CryptoTrade đầy đủ cao hơn hệ thống đề xuất ở cả hai tập; cấu hình
+  Market + Sentiment cao hơn hệ thống đề xuất đầy đủ ở cả 8 phép so sánh (2 tài sản $\times$ 2 tập $\times$ 2 máy); tranh
+  biện chỉ giúp ở 4/8 phép so sánh, tức không có tác dụng ổn định lên lợi suất.
+  \item \textbf{Không lặp lại}: trên máy Windows, CryptoTrade đầy đủ đạt +25,72\% ở đoạn tăng giá của ETH (trên Mac:
+  +3,92\%), nên trung bình kiểm thử ETH của nó là +2,55\% thay vì $-$8,67\% và \emph{cao hơn} hệ thống đề xuất
+  ($-$2,36\%). Thứ hạng đảo chiều trên ETH ở Mục~\ref{sec:eth} vì vậy không đứng vững khi đổi bản lượng tử hóa.
+\end{itemize}
+Một thay đổi nhỏ ở trọng số mô hình đủ làm lợi suất của một đoạn thay đổi hơn 20 điểm. Điều này phù hợp với việc không
+chênh lệch nào giữa hai hệ thống có ý nghĩa thống kê (Mục~\ref{sec:significance}): thứ hạng giữa hai hệ thống, khi
+chênh lệch nhỏ, phản ánh may rủi của một lượt chạy nhiều hơn là khác biệt về phương pháp.
+
+\subsection{Trình bày nhãn chỉ báo theo quy ước chuẩn}
+\label{sec:std-labels}
+Phân tích ở Mục~\ref{sec:signal-analysis} cho thấy Market Agent đọc theo nghĩa đen các nhãn bị đảo. Hệ thống đề xuất
+bị ảnh hưởng nặng hơn CryptoTrade vì nó đưa cả nhãn đường trung bình vào lời nhắc, trong khi agent của CryptoTrade chỉ
+thấy nhãn MACD. Trên lượt chạy Windows với nhãn cũ, ở các ngày giá đã tăng trong 20 ngày trước đó, nhãn đường trung bình
+ghi ``sell'' ở 80--92\% số ngày tùy đoạn, và Market Agent ra cùng hướng với nhãn này ở 81--87\% số ngày.
+
+Phiên bản \texttt{eval-v3-labels} chỉ đổi hai nhãn trong dữ liệu đưa cho Market Agent về quy ước chuẩn (đường ngắn nằm
+trên đường dài là ``buy'', MACD nằm trên đường tín hiệu là ``buy''); nhãn Bollinger và mọi thành phần khác giữ nguyên.
+Lời nhắc của Financial Agent và Sentiment Agent không đổi một ký tự nên nhận định của chúng được dùng lại từ bộ đệm của
+lượt chạy eval-v1 trên cùng máy; khác biệt vì vậy chỉ đến từ Market Agent và các bước phía sau. CryptoTrade giữ nguyên
+nhãn gốc. Phiên bản này được chạy trên máy Windows cho cả sáu đoạn BTC (340/340 ngày thành công) và so sánh với lượt
+chạy eval-v1 trên cùng máy. Khác với các cải tiến trước, tập phát triển và tập kiểm thử được chạy cùng lúc; quy trình
+chọn trên tập phát triển được áp dụng khi đọc kết quả.
+
+\begin{table}[H]
+\centering
+\caption{Nhãn cũ $\rightarrow$ nhãn chuẩn trên máy Windows: lợi suất (\%) theo đoạn}
+\label{tab:std-labels}
+\small
+\begin{tabular}{lrrrcc}
+\toprule
+Đoạn & Buy \& Hold & SLMA (luật) & CryptoTrade & Đề xuất đầy đủ & Chỉ Market \\
+\midrule
+Tăng giá & +39,66 & +38,53 & +28,56 & +14,00 $\rightarrow$ \textbf{+32,19} & +3,67 $\rightarrow$ +33,76 \\
+Đi ngang & $-$0,83 & $-$3,14 & $-$3,08 & +0,96 $\rightarrow$ $-$0,06 & +3,36 $\rightarrow$ $-$1,93 \\
+Giảm giá & $-$15,61 & $-$7,68 & $-$12,42 & $-$16,31 $\rightarrow$ $-$15,07 & $-$9,85 $\rightarrow$ $-$12,02 \\
+Dev 1 & +21,64 & $-$7,60 & +21,53 & +25,07 $\rightarrow$ \textbf{+8,23} & +24,75 $\rightarrow$ +5,39 \\
+Dev 2 & +3,11 & $-$0,30 & $-$2,86 & $-$3,43 $\rightarrow$ $-$3,26 & $-$0,75 $\rightarrow$ $-$2,61 \\
+Dev 3 & +10,80 & +1,23 & +9,44 & +3,74 $\rightarrow$ $-$2,12 & +14,94 $\rightarrow$ $-$2,45 \\
+\midrule
+TB kiểm thử & +7,74 & +9,24 & +4,36 & $-$0,45 $\rightarrow$ +5,69 & $-$0,94 $\rightarrow$ +6,61 \\
+TB phát triển & +11,85 & $-$2,22 & +9,37 & +8,46 $\rightarrow$ +0,95 & +12,98 $\rightarrow$ +0,11 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Không cải thiện tổng thể.} Trên tập kiểm thử, nhãn chuẩn làm lợi suất trung bình tăng 6,14 điểm (bootstrap,
+KTC 95\% [$-$3,45; +22,19], $p=0{,}26$) và đưa hệ thống đề xuất lên trên CryptoTrade đầy đủ (+5,69\% so với +4,36\%,
+$p=0{,}79$). Trên tập phát triển, nhãn chuẩn làm lợi suất giảm 7,51 điểm ($p=0{,}31$); gộp sáu đoạn, chênh lệch là
+$-$0,69 điểm ($p=0{,}92$). Theo quy trình chọn trên tập phát triển, thay đổi này \textbf{không được chọn}, và toàn bộ mức
+tăng trên tập kiểm thử đến từ đoạn tăng giá. Tỷ lệ đúng hướng của quyết định cuối không tăng (gộp sáu đoạn: 48,7\%, 129/265
+$\rightarrow$ 46,2\%, 126/273); của riêng Market Agent giảm từ 52,0\% xuống 46,3\%.
+
+\paragraph{Market Agent làm theo nhãn.} Ở ba ngày đầu của đoạn tăng giá, chỉ đổi nhãn là Market Agent chuyển từ SELL
+sang BUY cả ba ngày. Cấu hình chỉ Market ở đoạn tăng giá tăng từ +3,67\% lên +33,76\%. Số ngày phải tranh biện ở đoạn này
+giảm một nửa (34 $\rightarrow$ 17; cả sáu đoạn: 159 $\rightarrow$ 139): một phần mâu thuẫn trước đây giữa Market Agent
+và hai agent còn lại là mâu thuẫn do nhãn đảo tạo ra.
+
+\paragraph{Hiệu quả phụ thuộc vào kiểu biến động giá.} Nhãn chuẩn chỉ giúp rõ ở đoạn tăng giá (+18,19 điểm) và thua
+nhãn cũ ở hai đoạn giá tăng nhưng giật mạnh: Dev 1 ($-$16,84 điểm) và Dev 3 ($-$5,86 điểm); ba đoạn còn lại thay đổi
+không quá 1,2 điểm. Bảng~\ref{tab:regime} mô tả kiểu biến động của từng đoạn bằng giá mở cửa.
+
+\begin{table}[H]
+\centering
+\caption{Kiểu biến động giá của từng đoạn và chênh lệch lợi suất của hệ thống đề xuất (nhãn chuẩn $-$ nhãn cũ). Độ
+mượt là mức thay đổi ròng của giá chia cho tổng quãng đường giá đã đi (1: đi thẳng một chiều; gần 0: lên xuống lòng
+vòng)}
+\label{tab:regime}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Đoạn & Buy \& Hold & Biến động/ngày & Độ mượt & Sụt sâu nhất & Chênh lệch \\
+\midrule
+Tăng giá & +39,66 & 2,25 & \textbf{0,35} & \textbf{$-$5,6} & \textbf{+18,19} \\
+Dev 1 & +21,64 & \textbf{3,01} & 0,20 & $-$18,7 & \textbf{$-$16,84} \\
+Dev 3 & +10,80 & 2,62 & 0,09 & $-$15,9 & $-$5,86 \\
+Giảm giá & $-$15,61 & 2,08 & 0,17 & $-$17,6 & +1,24 \\
+Đi ngang & $-$0,83 & 1,75 & 0,01 & $-$17,3 & $-$1,02 \\
+Dev 2 & +3,11 & 1,74 & 0,09 & $-$9,3 & +0,17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Đoạn tăng giá của tập kiểm thử vừa mượt nhất vừa gần như không có nhịp sụt; Dev 1 cũng tăng mạnh nhưng biến động
+nhiều nhất và có một nhịp sụt gần 19\%. Lời giải thích phù hợp: nhãn chuẩn là tín hiệu theo xu hướng, và tín hiệu đường
+trung bình đổi chiều chậm hơn giá, nên trong một đợt tăng có nhịp sụt sâu, nó mua sau khi giá đã lên và bán sau khi giá
+đã xuống. Chiến lược luật SLMA (dùng quy ước chuẩn) đứng riêng cũng lỗ $-$7,60\% ở Dev 1. Ngược lại, nhãn đảo tình cờ
+hoạt động như một tín hiệu đảo chiều (mua sau nhịp giảm, bán sau nhịp tăng), hợp với thị trường giật. Đây mới là
+\emph{giả thuyết}: nó dựa trên sáu đoạn, và cơ chế ``đổi chiều chậm'' chưa được đo trực tiếp. Nếu đúng, yếu tố quyết
+định không phải chiều của nhãn mà là việc nhận diện đúng chế độ thị trường (có xu hướng hay dao động). Phiên bản này
+chưa được chạy trên ETH.
+
 \section{Thảo luận}
 \paragraph{Vì sao thua CryptoTrade đầy đủ?} Hai hệ thống đoán hướng đúng như nhau (gộp sáu đoạn: 49,6\% và 49,4\%), và
 không hệ thống nào có thông tin dự đoán ở tầm 1--7 ngày. Khác biệt nằm ở \emph{mức tiếp xúc}: agent giao dịch của
@@ -712,7 +849,9 @@ trong các đợt tăng, nên gần như giữ BTC suốt năm 2023; lợi suấ
 khoảng một phần ba số ngày có hướng, phần lớn do Market Agent đọc nhãn chỉ báo bị đảo, và môi trường không cho bán khống
 nên mỗi lệnh SELL giữa đợt tăng làm mất phần lãi mà không bù lại được. Bỏ các lệnh SELL thì hai hệ thống ngang nhau
 (Mục~\ref{sec:sell-rule}). Trên ETH, nơi giá giảm ở phần lớn các giai đoạn kiểm thử, chính thói quen mua của CryptoTrade
-làm nó thua hệ thống đề xuất (Mục~\ref{sec:eth}).
+làm nó thua hệ thống đề xuất (Mục~\ref{sec:eth}), dù thứ hạng này không lặp lại trên máy thứ hai
+(Mục~\ref{sec:second-machine}). Sửa nhãn chỉ báo cũng không đóng được khoảng cách một cách ổn định: hệ thống đề xuất
+vượt CryptoTrade trên tập kiểm thử nhưng thua xa trên tập phát triển (Mục~\ref{sec:std-labels}).
 
 \paragraph{Các cải tiến ở bước tổng hợp không bù được tín hiệu yếu.} Khi mỗi agent đúng khoảng 45--48\%, thay đổi trọng
 số, lọc tín hiệu hay đổi mức vào lệnh chỉ thay đổi \emph{mức tiếp xúc} với thị trường. Lợi suất khi đó phụ thuộc chủ yếu
@@ -730,7 +869,9 @@ có thể dẫn tới kết luận sai; cần tách phần đến từ mức ti�
 \paragraph{Tín hiệu chưa bám xu hướng.} Ở giai đoạn giá tăng gần 40\%, hệ thống ra SELL 28 lần và BUY 19 lần; ở giai
 đoạn giảm giá lại ra BUY 26 lần và SELL 24 lần. Nguyên nhân là nhãn chỉ báo bị đảo: khi giá tăng, nhãn đường trung bình
 và MACD ghi ``sell'' nên Market Agent nói SELL, còn khi giá giảm chúng ghi ``buy''. Sentiment Agent thì nói BUY bất kể
-giai đoạn. Sửa cách trình bày nhãn (dùng quy ước chuẩn hoặc giá trị thô) là hướng cải tiến có cơ sở nhất còn lại.
+giai đoạn. Sửa nhãn về quy ước chuẩn (Mục~\ref{sec:std-labels}) làm Market Agent bám xu hướng ở đoạn tăng giá đều,
+nhưng lại thua ở các đoạn tăng giá giật mạnh và không cải thiện lợi suất khi gộp sáu đoạn. Bám xu hướng hay đánh ngược
+xu hướng đều chỉ tốt ở một kiểu thị trường; vấn đề còn lại là nhận ra thị trường đang ở kiểu nào.
 
 \paragraph{Ưu thế cấu trúc của Market Agent.} Như phân tích ở Mục~\ref{sec:mediator}, hệ số phạt thời gian làm trọng số
 của Financial và Sentiment chỉ còn khoảng 40\% so với Market. Vì vậy Market Agent chi phối $\Sfinal$, và điểm yếu không
@@ -754,6 +895,11 @@ Chi phí tiền bằng 0 vì mô hình chạy cục bộ.
   trường giảm.
   \item \textbf{Một mô hình, hai tài sản}: các phát hiện chính lặp lại trên BTC và ETH của cùng năm 2023, nhưng có thể
   khác với mô hình lớn hơn, với tài sản khác (SOL) hoặc với năm khác.
+  \item \textbf{Bản lượng tử hóa}: cùng một mô hình nhưng hai bản lượng tử hóa khác nhau có thể làm lợi suất một đoạn
+  thay đổi hơn 20 điểm và đảo thứ hạng trên ETH (Mục~\ref{sec:second-machine}); mỗi cấu hình chỉ được chạy một lần
+  trên mỗi máy.
+  \item \textbf{Sửa nhãn chỉ áp dụng cho hệ thống đề xuất}: CryptoTrade giữ nhãn gốc để đúng với baseline đã công bố,
+  nên so sánh sau khi sửa nhãn không còn cùng đầu vào chỉ báo cho hai hệ thống.
   \item \textbf{Rò rỉ từ dữ liệu huấn luyện}: mô hình có thể đã thấy dữ liệu năm 2023 khi huấn luyện; ảnh hưởng này như
   nhau với cả hai hệ thống nhưng có thể làm tăng kết quả tuyệt đối.
   \item \textbf{Quy đổi tín hiệu}: mức $\pm0{,}5$ là một lựa chọn thiết kế; cách quy đổi khác có thể cho thứ hạng khác.

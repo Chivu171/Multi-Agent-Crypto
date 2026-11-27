@@ -30,26 +30,18 @@ A Controlled Comparison with CryptoTrade}
 \maketitle
 
 \begin{abstract}
-LLM trading agents increasingly combine heterogeneous sources such as prices, on-chain statistics and news, which
-often point in opposite directions. Existing agents such as CryptoTrade fuse all sources inside a single prompt and
-leave disagreement to be resolved implicitly. We study whether resolving disagreement \emph{explicitly} helps: we
-assign one specialist agent per source, quantify their disagreement with a KL-divergence and variance score, and,
-when it is high, run a multi-round debate in which every claim must cite a source line and pass a verification step.
-To isolate the effect of the architecture, we reimplement CryptoTrade, verify it against the authors' code, and run
-both systems on the same data, trading environment, information timing and local LLM over the paper's bull,
-sideways and bear Bitcoin periods of 2023, plus a development set of 145 unused days. The conflict-aware system trails
-CryptoTrade on both the test periods (+0.38\% vs.\ +5.71\% average return) and the development set (+8.60\% vs.\
-+11.95\%). Our analysis shows that (i) debate lowers the measured conflict from 0.61 to 0.22 yet changes only 11 of 195
-decisions, always towards abstention; (ii) each agent's directional accuracy is near chance (45--48\%) and biased, with
-the news agent calling BUY about 80\% of the time and the market agent selling into rallies because CryptoTrade's
-indicator labels are inverted; (iii) on the 170 days the agents conflict, debate resolves the conflict correctly 48\% of
-the time, no better than no debate; and (iv) eight improvements tuned on the development set do not beat CryptoTrade
-reliably. CryptoTrade itself is at chance at 1--7-day horizons and buys on 91\% of its directional days; removing our
-system's SELLs closes the gap. A pre-registered check on ETH confirms these findings, refutes the one improvement found
-after seeing the data (an arbiter that trusts agents by their past record lowers accuracy from 52.3\% to 46.9\%), and
-reverses the ranking: on ETH test periods our system beats CryptoTrade by 7.9 points. These findings separate
-\emph{reducing} disagreement from \emph{resolving} it, and show that returns here reflect market exposure more than
-prediction.\footnote{Code and data:
+LLM trading agents combine prices, on-chain statistics and news, sources that often disagree. CryptoTrade fuses
+them in one prompt and leaves the conflict implicit. We ask whether resolving disagreement explicitly
+helps. Our system assigns one agent per source, scores their disagreement and, when high, runs a debate in
+which every claim must cite verified evidence. We reimplement CryptoTrade exactly and run both
+systems with the same local LLM on the paper's Bitcoin periods, 145 held-out days and a pre-registered
+Ethereum replication. On Bitcoin, debate cuts conflict from 0.61 to 0.22 yet changes only 11 of 195 decisions, and
+is right on conflict days no more often than without debate; agents allowed to change their view only move
+toward the majority. Explicit conflict handling does not reliably beat implicit fusion; no return difference is
+significant. Our agents and CryptoTrade predict direction at chance: CryptoTrade's returns come from
+buying on 91\% of its directional days in a rising year. Two of CryptoTrade's indicator labels are inverted; fixing them helps both
+systems in a smooth rally but not overall. Lowering measured disagreement is not resolving it, and since returns can reward holding a rising asset,
+trading agents need prediction measures beyond return.\footnote{Code and data:
 \url{https://github.com/Chivu171/Multi-Agent-Crypto}}
 \end{abstract}
 
@@ -85,11 +77,13 @@ Our contributions are:
 (1) a conflict-aware multi-agent trading system with a KL--variance conflict score, root-cause analysis and a
 \emph{grounded} debate in which every claim cites a source line and is verified before it can change the state;
 (2) a faithful reimplementation of CryptoTrade, verified to match the authors' code exactly on rule strategies and
-prompts, which makes a controlled comparison possible with a local open model;
+prompts, which makes a controlled comparison possible with a local open model and reveals that two of its indicator
+labels are inverted in both its code and paper;
 (3) an empirical study, replicated on a held-out development set, showing that explicit conflict handling trails
 implicit fusion, that debate reduces disagreement without resolving it, and that individual agents are near chance and
 directionally biased;
-(4) a dev-then-test evaluation of eight improvements with all results reported, including the negative ones, and a
+(4) a dev-then-test evaluation of eight improvements, plus a fix of the baseline's indicator labels tested on both systems, with all results
+reported, including the negative ones, and a
 pre-registered replication on ETH that confirms the main findings and refutes a post-hoc one.
 
 % =====================================================================
@@ -220,12 +214,18 @@ signals and seven-day reflection. Running the original code side by side, our si
 Sharpe ratios exactly on all three periods, and therefore also match the paper's Table~2; the four prompts are
 identical over 12 steps for the same action sequence. On our local model, CryptoTrade reaches +30.47\% / $-$1.63\% /
 $-$11.72\% versus +26.35\% / $-$4.07\% / $-$11.72\% reported with GPT-4, so the reproduction is faithful and the model is
-a capable backbone.
+a capable backbone. Two indicator labels shown to the agent are inverted with respect to the textbook rule: a 15-day
+average above the 20-day one reads ``sell'', and MACD below its signal line reads ``buy''. This is a bug, not a choice:
+the code's own comment on the MACD rule says crossing above is a buy, its SLMA rule baseline buys on the golden cross,
+the paper's MACD rule results (+13.57/$-$6.71/$-$9.51\%) are reproduced only by the inverted rule (the textbook rule gives
++17.84/+3.00/$-$9.69\%), and the paper's appendix example shows both labels reading ``buy'' after a 5--8\% ETH decline. We
+keep them for CryptoTrade, the published baseline.
 
 \paragraph{Environment and model.}
 Both systems trade in CryptoTrade's environment: \$1M split evenly between cash and BTC, one action in $[-1,1]$ per
 day, no shorting, 0.4\% fee plus fixed gas, execution at the open. Both use \texttt{gemma-4-26b-a4b} (4-bit QAT) served
-locally by LM Studio on a MacBook M1 Pro, temperature 0, with all calls cached for exact reruns. At the open of $D$ both
+locally by LM Studio on a MacBook M1 Pro, temperature 0, with all calls cached for exact reruns (all numbers except
+Section~\ref{sec:std-labels}). At the open of $D$ both
 systems see prices up to that open and on-chain data and news of $D{-}1$; a unit test confirms the inputs coincide with
 CryptoTrade's on all 61 bull days.
 
@@ -254,19 +254,20 @@ SLMA (rule) & 38.53 & $-$3.14 & $-$7.68 & 9.24 \\
 CryptoTrade full & 30.47 & $-$1.63 & $-$11.72 & \textbf{5.71} \\
 CryptoTrade market-only & $-$3.31 & 1.76 & $-$8.49 & $-$3.35 \\
 \midrule
-Ours full & 16.14 & 1.62 & $-$16.63 & 0.38 \\
+Ours full & 16.14 & 1.62 & $-$16.63 & 0.37 \\
 \quad w/o debate & 13.53 & 1.60 & $-$18.36 & $-$1.08 \\
 \quad Market + Sentiment & 12.00 & 2.57 & $-$12.55 & 0.67 \\
 \quad Market + Financial & 2.12 & \textbf{6.51} & $-$18.62 & $-$3.33 \\
-\quad Market only & 3.09 & 2.61 & $-$10.01 & $-$1.44 \\
+\quad Market only & 3.09 & 2.61 & $-$10.01 & $-$1.43 \\
 \bottomrule
 \end{tabular}}
-\caption{Total return (\%) on the three BTC periods with the same local LLM.}
+\caption{Total return (\%) on the three BTC periods with the same local LLM. Averages are computed from unrounded
+returns.}
 \label{tab:main}
 \end{table}
 
 \subsection{RQ1: explicit versus implicit conflict handling}
-Table~\ref{tab:main} shows that our full system averages +0.38\%, above CryptoTrade market-only ($-$3.35\%) but below
+Table~\ref{tab:main} shows that our full system averages +0.37\%, above CryptoTrade market-only ($-$3.35\%) but below
 CryptoTrade full (+5.71\%) and Buy \& Hold (+7.74\%). It wins only in the sideways period. The ranking repeats on the
 development set: CryptoTrade full +11.95\% (Dev1/2/3: +32.33/$-$4.62/+8.13), Buy \& Hold +11.85\%, CryptoTrade
 market-only +8.83\%, ours +8.60\% (+22.31/$-$2.53/+6.01). In the bull period the two systems have almost the same
@@ -287,7 +288,7 @@ Added to Market only & Bull & Side & Bear \\
 \midrule
 + Sentiment (news) & +8.9 & $-$0.0 & $-$2.5 \\
 + Financial (on-chain) & $-$1.0 & +3.9 & $-$8.6 \\
-+ both, with debate & +13.1 & $-$1.0 & $-$6.6 \\
++ both, with debate & +13.0 & $-$1.0 & $-$6.6 \\
 \bottomrule
 \end{tabular}
 \caption{Return change (percentage points) from adding sources to the Market-only configuration.}
@@ -402,7 +403,7 @@ The three variants that need new LLM runs were not run on test because they did 
 \label{tab:improve}
 \end{table}
 
-We test six improvements (Table~\ref{tab:improve}). Three change only aggregation and are recomputed from saved
+We test eight improvements (Table~\ref{tab:improve}; two rows combine them and bias correction has two forms). Three change only aggregation and are recomputed from saved
 opinions: a \emph{trend filter} that blocks SELL in an up-trend and BUY in a down-trend (18 settings: MA20/50,
 10/20/30-day return, 0/3/5\% band); \emph{regime weights} that multiply the Financial and Sentiment contributions by
 $\{0,1,2\}$ per regime (729 combinations per trend setting); and \emph{signal sizing} $\mathrm{clip}(\Sfinal/k,-1,1)$,
@@ -485,6 +486,63 @@ both inverted labels read ``sell'' 56\% of the time and the Market agent sells o
 (Table~\ref{tab:eth}): our system beats it by 7.85 points on test ($p=0.072$), and never selling beats it by 11.89 points
 ($p=0.002$), on par with Buy \& Hold.
 
+\subsection{Second quantisation and standard labels}
+\label{sec:std-labels}
+We reran both systems on all twelve BTC and ETH ranges on a second machine, with the same model in a different 4-bit
+quantisation (GGUF Q4\_0). The BTC findings replicate: CryptoTrade full stays ahead of our system on dev (+9.37 vs.\
++8.46\%) and test (+4.36 vs.\ $-$0.45\%), Market+Sentiment beats our full system in all 8 asset--split--machine
+comparisons, and debate helps returns in only 4 of 8. The ETH ranking does not: CryptoTrade full makes +25.72\% in the ETH
+bull period (+3.92\% before) and leads on ETH test (+2.55 vs.\ $-$2.36\%). A small change in weights moves one period by
+over 20 points, consistent with none of the differences being significant.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+ & Bull & Side & Bear & Dev1 & Dev2 & Dev3 \\
+\midrule
+Buy \& Hold & 39.66 & $-$0.83 & $-$15.61 & 21.64 & 3.11 & 10.80 \\
+SLMA rule (textbook) & 38.53 & $-$3.14 & $-$7.68 & $-$7.60 & $-$0.30 & 1.23 \\
+CryptoTrade, inverted labels & 28.56 & $-$3.08 & $-$12.42 & 21.53 & $-$2.86 & 9.44 \\
+CryptoTrade, standard labels & 36.11 & $-$3.54 & $-$12.91 & 0.99 & $-$4.52 & 3.81 \\
+Ours, inverted labels & 14.00 & 0.96 & $-$16.31 & 25.07 & $-$3.43 & 3.74 \\
+Ours, standard labels & \textbf{32.19} & $-$0.06 & $-$15.07 & \textbf{8.23} & $-$3.26 & $-$2.12 \\
+\midrule
+Efficiency ratio & .35 & .01 & .17 & .20 & .09 & .09 \\
+Max drawdown (\%) & $-$5.6 & $-$17.3 & $-$17.6 & $-$18.7 & $-$9.3 & $-$15.9 \\
+\bottomrule
+\end{tabular}}
+\caption{Return (\%) on the second machine before and after fixing the two inverted labels
+for CryptoTrade full and for our Market agent.
+Efficiency ratio: net open-to-open change over the total path length (1 = a straight line).}
+\label{tab:labels}
+\end{table}
+
+On that machine we then gave our Market agent the two labels in the textbook direction and changed nothing else
+(\texttt{eval-v3-labels}); the Financial and Sentiment prompts are byte-identical, so their cached opinions are replayed.
+Before the fix, on days after a 20-day rise the moving-average label read ``sell'' on 80--92\% of days and the Market
+agent agreed with it on 81--87\%; with the fix it switched from SELL to BUY on each of the first three bull days.
+Table~\ref{tab:labels} shows the result. The test mean rises from $-$0.45\% to +5.69\% (+6.14 points, $p=0.26$), now
+above CryptoTrade (+4.36\%), but the dev mean falls from +8.46\% to +0.95\% ($p=0.31$) and the pooled change is
+$-0.69$ points ($p=0.92$); the dev-then-test protocol rejects the fix. Final accuracy does not improve (48.7\%
+$\rightarrow$ 46.2\% pooled), and debate days fall from 159 to 139 (bull: 34 $\rightarrow$ 17), so part of the earlier
+disagreement was created by the inverted labels. The gain is confined to the bull period, the smoothest range with the
+shallowest drawdown; the fix loses 16.8 points in Dev1 and 5.9 in Dev3, rallies with drawdowns of 16--19\%, where the
+textbook SLMA rule also fails. Our reading, still a hypothesis from six ranges, is that the standard labels are a lagging
+trend-following signal while the inverted ones act as mean reversion, so each wins in one kind of market and what matters
+is recognising the regime, not the label direction.
+
+We then gave CryptoTrade full the same two textbook labels, again changing nothing else. It shows the same pattern
+(Table~\ref{tab:labels}): the test mean rises from +4.36\% to +6.55\% ($p=0.63$), almost all from the bull period
+(+28.56 $\rightarrow$ +36.11\%, buying on 98\% of its directional days), while the dev mean falls from +9.37\% to
++0.09\% ($p=0.060$), mostly in Dev1 (+21.53 $\rightarrow$ +0.99\%); the pooled change is $-3.54$ points ($p=0.38$).
+Accuracy stays at chance (48.7\% $\rightarrow$ 49.3\% pooled). With the same labels the two systems tie: both average
++3.32\% over the six ranges ($p=0.91$), CryptoTrade leading on test (+6.55 vs.\ +5.69\%) and our system on dev (+0.95 vs.\
++0.09\%). The label fix thus moves both systems the same way, which supports the regime reading above.
+
 \subsection{Analysis: hidden aggregation bias}
 The time-decay penalty treats day-old data as stale: on-chain data and news are from $D{-}1$, so their factor is
 $e^{-0.864}\approx0.42$ against 1 for prices. With equal noise, the Market agent therefore carries about 2.5 times the
@@ -512,20 +570,27 @@ because of the RCA, debate and verification calls; the monetary cost of both is 
 
 % =====================================================================
 \section{Conclusion}
-Under identical data, environment and model, separating sources into specialised agents and handling their conflict
-explicitly does not outperform CryptoTrade's implicit fusion, on the paper's test periods or on 145 held-out days. The
-study yields four lessons for conflict-aware agent design. A debate that only decays confidence lowers measured
-disagreement without resolving it, and allowing direction changes does not help: the agents almost never change their
-mind, and when they do, the minority joins the majority. Individual agents can be near chance and systematically biased, the news agent
-mostly by reading upbeat coverage as a buy signal. When agent signals carry little information, aggregation changes such
-as regime weights, trend filters and sizing only change market exposure, so their apparent gains depend on the period
-evaluated; a dev-then-test protocol exposes this where a single test set would not. Finally, aggregation penalties can
-encode unintended biases, and benchmark label conventions can steer an LLM agent against the trend. Telling the agents
-about their bias shifts the mix of directions but not their accuracy. Finally, CryptoTrade's edge is exposure, not
-prediction: its lead on BTC becomes a loss on ETH, where prices fell. Evaluations should therefore separate exposure from
-timing and prediction, and patterns found after seeing the data need fresh data: our one post-hoc improvement failed a
-pre-registered check. Future work should present indicators in a standard convention to both systems and try larger
-models that may weigh opposing evidence rather than restate their view.
+We asked whether handling the conflict between source-specialised agents explicitly helps LLM trading. Under the same
+data, environment and model, it does not: our system does not beat CryptoTrade's single-prompt fusion on the paper's
+test periods or on 145 held-out days, and no return difference between the systems is statistically significant.
+
+The study offers three lessons. (i) \emph{Reducing disagreement is not resolving it.} Debate lowers the conflict score
+because the agents become less certain, not because they find out who is right: on BTC it rarely changes a decision
+and picks the right side on conflict days no more often than no debate. Agents allowed to change their view rarely do,
+and then only move toward the majority. (ii) \emph{Returns can reflect exposure rather than prediction.} Our agents and
+CryptoTrade are at chance at 1--7 days; CryptoTrade earns more on BTC because it buys on 91\% of its directional days in
+a rising year, and this lead is not stable on ETH. When signals carry so little information, changing how they are
+aggregated (weights, filters, sizing) mainly changes exposure, so any gain depends on the period evaluated. Trading
+agents should therefore be judged on prediction and timing, not on return alone. (iii) \emph{Patterns found after
+seeing the data need new data.} The one we found failed a pre-registered check on ETH, and the dev-then-test protocol
+exposed gains that came from a single rally, such as the trend filter's.
+
+Finally, two of CryptoTrade's indicator labels are inverted. Correcting them, for our Market agent or for CryptoTrade
+itself, helps in a smooth rally but hurts in choppy ones, and does not raise the pooled return of either system; with the
+same corrected labels, the two systems tie.
+We read this as a sign that what matters is recognising the market regime, not the direction of the labels, but this is
+a hypothesis from six periods. Future work should test it day by day, with any switching rule chosen on development
+data, and try larger models that may weigh opposing evidence instead of restating their view.
 
 \section*{Limitations}
 Each period has only 35--69 trading days; none of our return or accuracy differences is statistically significant,
@@ -534,7 +599,8 @@ two assets of the same year and one 26B-parameter model; results may differ for 
 market data during pretraining; this affects both systems equally but may inflate absolute returns. The test set was
 used once per selected improvement; we report every such result, but some selection risk remains, and the conflict
 analysis and long-run arbiter were explored after the BTC test periods had been seen and were then checked on ETH. The development set
-lacks a sustained bear market. The $\pm0.5$ action mapping and the parameters of the conflict score, debate and
+lacks a sustained bear market. Results depend on the quantisation of the model: a second quantisation reverses the ETH
+ranking, and each configuration was run once per machine. The label-fix runs were made on the second machine only. The $\pm0.5$ action mapping and the parameters of the conflict score, debate and
 Mediator were set by design intuition. Ablations and aggregation variants are re-aggregations of one run rather than
 independent runs.
 
