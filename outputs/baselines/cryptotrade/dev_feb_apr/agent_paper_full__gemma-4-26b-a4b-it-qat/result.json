@@ -1,0 +1,19 @@
+{
+  "variant": "full",
+  "profile": "paper",
+  "starting_date": "2023-02-20",
+  "ending_date": "2023-04-11",
+  "total_return": 0.21530976254594503,
+  "sharpe": 0.14897822476036482,
+  "days": 50,
+  "direction_accuracy": 0.46153846153846156,
+  "directional_days": 39,
+  "model": "gemma-4-26b-a4b-it-qat",
+  "reasoning_effort": "none",
+  "new_calls": 0,
+  "cached_calls": 200,
+  "usage": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0
+  }
+}

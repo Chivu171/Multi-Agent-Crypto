@@ -1,0 +1,20 @@
+{
+  "variant": "full",
+  "profile": "paper",
+  "standard_labels": true,
+  "starting_date": "2023-10-01",
+  "ending_date": "2023-12-01",
+  "total_return": 0.36105329917972706,
+  "sharpe": 0.2424166800100165,
+  "days": 61,
+  "direction_accuracy": 0.5245901639344263,
+  "directional_days": 61,
+  "model": "gemma-4-26b-a4b-it-qat",
+  "reasoning_effort": "none",
+  "new_calls": 182,
+  "cached_calls": 62,
+  "usage": {
+    "prompt_tokens": 231835,
+    "completion_tokens": 38172
+  }
+}

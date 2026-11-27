@@ -1,0 +1,68 @@
+{
+  "window": [
+    "2023-06-17",
+    "2023-08-25"
+  ],
+  "threshold": 0.4,
+  "trend_context": false,
+  "debias": false,
+  "debate_flip": false,
+  "trading_days": 69,
+  "decided_days": 69,
+  "status_counts": {
+    "ok": 69
+  },
+  "debate_days": 28,
+  "debate_flips": 0,
+  "explanation_rejected_days": 13,
+  "models": {
+    "financial": "gemma-4-26b-a4b-it-qat",
+    "market": "gemma-4-26b-a4b-it-qat",
+    "sentiment": "gemma-4-26b-a4b-it-qat",
+    "conflict_analyzer": "gemma-4-26b-a4b-it-qat",
+    "debate": "gemma-4-26b-a4b-it-qat",
+    "grounding": "gemma-4-26b-a4b-it-qat"
+  },
+  "calls": {
+    "new": 855,
+    "cached": 2,
+    "failed": 0
+  },
+  "results": {
+    "market_only": {
+      "total_return": -0.017263882835926836,
+      "sharpe": -0.023167100350258787,
+      "days": 69,
+      "direction_accuracy": 0.4375,
+      "directional_days": 32
+    },
+    "market_financial": {
+      "total_return": -0.05338751701948041,
+      "sharpe": -0.06770362772701845,
+      "days": 69,
+      "direction_accuracy": 0.4642857142857143,
+      "directional_days": 56
+    },
+    "market_sentiment": {
+      "total_return": -0.018385603398800576,
+      "sharpe": -0.013010002197113362,
+      "days": 69,
+      "direction_accuracy": 0.5208333333333334,
+      "directional_days": 48
+    },
+    "no_debate": {
+      "total_return": -0.07135361698594866,
+      "sharpe": -0.07424364968620568,
+      "days": 69,
+      "direction_accuracy": 0.4482758620689655,
+      "directional_days": 58
+    },
+    "full": {
+      "total_return": -0.054267187022701724,
+      "sharpe": -0.052950092099046206,
+      "days": 69,
+      "direction_accuracy": 0.46153846153846156,
+      "directional_days": 52
+    }
+  }
+}

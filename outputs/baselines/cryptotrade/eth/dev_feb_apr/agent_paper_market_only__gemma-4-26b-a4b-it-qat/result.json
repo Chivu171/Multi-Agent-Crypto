@@ -1,0 +1,19 @@
+{
+  "variant": "market_only",
+  "profile": "paper",
+  "starting_date": "2023-02-20",
+  "ending_date": "2023-04-11",
+  "total_return": 0.08101240647810837,
+  "sharpe": 0.0855891738357487,
+  "days": 50,
+  "direction_accuracy": 0.425,
+  "directional_days": 40,
+  "model": "gemma-4-26b-a4b-it-qat",
+  "reasoning_effort": "none",
+  "new_calls": 100,
+  "cached_calls": 0,
+  "usage": {
+    "prompt_tokens": 31755,
+    "completion_tokens": 17151
+  }
+}
