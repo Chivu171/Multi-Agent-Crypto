@@ -42,7 +42,10 @@ def main():
                         help="ours: agents may change signal in Debate on a strong, verified rebuttal (eval-v2-debate)")
     parser.add_argument("--standard-labels", action="store_true",
                         help="ours/agent: MA crossover and MACD labels use the textbook direction, not upstream's (eval-v3-labels)")
+    parser.add_argument("--prompt-lang", choices=("vi", "en"), default="vi",
+                        help="ours: language of the agents' instructions and output (default vi; en = language check)")
     args = parser.parse_args()
+    os.environ["PROMPT_LANG"] = args.prompt_lang  # read when the agents are imported below
     set_asset(args.asset)
     start, end = {**WINDOWS, **DEV_WINDOWS}[args.window]
     out = OUT / args.window if args.asset == "btc" else OUT / args.asset / args.window
@@ -67,6 +70,7 @@ def main():
         suffix += "_debias" if args.debias else ""
         suffix += "_flip" if args.debate_flip else ""
         suffix += "_stdlabels" if args.standard_labels else ""
+        suffix += "_en" if args.prompt_lang == "en" else ""
         summary = run_window((start, end), out / f"ours{suffix}__{model}", threshold, args.day_budget,
                              args.limit_days, log=lambda m: print(m, flush=True), trend_context=args.trend_context,
                              debias=args.debias, debate_flip=args.debate_flip, standard_labels=args.standard_labels)

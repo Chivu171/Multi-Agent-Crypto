@@ -5,6 +5,7 @@ import numpy as np
 from typing import List, Dict, Any, Tuple
 from utils.llm import ask_llm  # Tận dụng LLM layer đã hoàn thành ở Thứ 3
 from utils.prompts import CONFLICT_ANALYZER_PROMPT
+from utils.language import pick
 from utils.thresholds import (
     DEBATE_CONFIDENCE_DECAY_ALPHA,
     DEBATE_ROUNDS,
@@ -150,7 +151,8 @@ class ConflictAnalyzer:
             return "\n".join(render_claims(claims))
         except GroundingError as exc:
             self.rca_grounding = {**exc.audit, "evidence": registry}
-            return f"[RCA chưa có giải thích đạt kiểm tra nguồn] Tín hiệu đã quan sát: {signals_map}"
+            return pick(f"[RCA chưa có giải thích đạt kiểm tra nguồn] Tín hiệu đã quan sát: {signals_map}",
+                        f"[RCA has no explanation that passed the source check] Observed signals: {signals_map}")
 
     def evaluate_pipeline(
         self,

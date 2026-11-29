@@ -165,7 +165,7 @@ def fake_provider(debate_review=None, debate_error=None):
             content = json.dumps({"checks": [{"claim_index": 0, "verdict": "supported", "reason": "ok"}]})
         elif system == REVIEW_SYSTEM_PROMPT:
             count = len(json.loads(user)["claims"])
-            is_debate = "Vòng" in current["task"]
+            is_debate = ("Vòng" in current["task"] or "Round " in current["task"])
             if is_debate:
                 calls["debate_review"] += 1
             if is_debate and debate_review is not None:
@@ -175,7 +175,7 @@ def fake_provider(debate_review=None, debate_error=None):
                                                  for i in range(count)]})
         elif system == GROUNDING_SYSTEM_PROMPT:
             current["task"] = json.loads(user)["task"]
-            if "Vòng" in current["task"]:
+            if ("Vòng" in current["task"] or "Round " in current["task"]):
                 calls["debate"] += 1
                 if debate_error is not None:
                     raise debate_error

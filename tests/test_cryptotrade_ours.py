@@ -74,7 +74,7 @@ def provider(monkeypatch):
                 content = json.dumps({"checks": [{"claim_index": 0, "verdict": "supported", "reason": "ok"}]})
             elif system == REVIEW_SYSTEM_PROMPT:
                 n = len(json.loads(user)["claims"])
-                content = (debate_review if debate_review and "Vòng" in current["task"] else
+                content = (debate_review if debate_review and ("Vòng" in current["task"] or "Round " in current["task"]) else
                            json.dumps({"checks": [{"claim_index": i, "verdict": "supported", "reason": "ok"}
                                                   for i in range(n)]}))
             elif system == GROUNDING_SYSTEM_PROMPT:

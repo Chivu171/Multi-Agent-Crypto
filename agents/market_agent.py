@@ -4,7 +4,7 @@ from utils.llm import ask_llm
 from utils.belief import build_belief_vector
 from utils.specialist_response import request_specialist_response
 from utils.penalties import recency_weight_from_iso_timestamp
-from utils.prompts import MARKET_AGENT_PROMPT
+from utils.prompts import forecast_note, MARKET_AGENT_PROMPT
 from utils.sanitize import strip_instruction_patterns
 
 
@@ -17,7 +17,7 @@ def run(data=None, reference_time=None):
     if market.get("task_note"):  # set by the caller, outside the quoted data
         prompt = market["task_note"] + "\n" + prompt
     if reference_time is not None:
-        prompt = f"Dự báo hướng giá {market.get('asset', 'BTC')} trong 24 giờ sau {reference_time.isoformat()}. Chỉ sử dụng bằng chứng được cung cấp, không dùng kiến thức về diễn biến sau mốc dự báo.\n" + prompt
+        prompt = forecast_note(market.get('asset', 'BTC'), reference_time) + prompt
 
     parsed = request_specialist_response(prompt, agent_name="market", ask=ask_llm, evidence=market)
 

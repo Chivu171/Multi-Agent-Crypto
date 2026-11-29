@@ -10,6 +10,7 @@ from utils.debate_buffer import DebateBuffer
 from utils.confidence import update_confidence
 from utils.thresholds import DEBATE_CONFIDENCE_DECAY_ALPHA, DEBATE_FLIP_MIN_REBUTTAL, DEBATE_ROUNDS
 from utils.grounding import build_evidence_registry, request_grounded_claims, render_claims, GroundingError
+from utils.language import pick
 
 
 SIGNAL_DIRECTION = {"BUY": 1, "SELL": -1, "NEUTRAL": 0}
@@ -20,6 +21,11 @@ FLIP_TASK_NOTE = (
     '"claims": {"signal":"BUY|SELL|NEUTRAL","claims":[...]}. Bạn có thể giữ hoặc đổi tín hiệu hiện tại; chỉ đổi khi '
     'các claims có nguồn của bạn ủng hộ lập trường mới.'
 )
+FLIP_TASK_NOTE = pick(FLIP_TASK_NOTE, (
+    'After weighing the rebuttal, state your stance in the "signal" field (BUY, SELL or NEUTRAL), placed BEFORE '
+    '"claims": {"signal":"BUY|SELL|NEUTRAL","claims":[...]}. You may keep or change your current signal; change it only '
+    'when your sourced claims support the new stance.'
+))
 
 
 def _cosine_distance(v1: np.ndarray, v2: np.ndarray) -> float:
@@ -129,6 +135,11 @@ class DebateAgent:
         "Market_Agent": "chuyên gia phân tích kỹ thuật thị trường (hành động giá, EMA, RSI, thanh lý, funding rate)",
         "Sentiment_Agent": "chuyên gia phân tích tâm lý xã hội (fear/greed retail, sắc thái tin tức, tường thuật tổ chức, tâm lý vĩ mô)",
     }
+    AGENT_ROLES = pick(AGENT_ROLES, {
+        "Financial_Agent": "on-chain specialist, analysing only the observations and sources actually supplied",
+        "Market_Agent": "technical market analyst (price action, EMA, RSI, liquidations, funding rate)",
+        "Sentiment_Agent": "social sentiment analyst (retail fear/greed, news tone, institutional narratives, macro mood)",
+    })
 
     @staticmethod
     def _build_debate_history(round_num: int, agents_state: List[Dict[str, Any]]) -> str:
@@ -176,14 +187,14 @@ class DebateAgent:
                 conf = update_confidence(out["confidence"], rebuttal, beta=self.alpha)
 
                 old_logic_str = json.dumps(out.get("logic_path"), ensure_ascii=False)
-                role_desc = self.AGENT_ROLES.get(agent_id, "chuyên gia phân tích tài chính")
+                role_desc = self.AGENT_ROLES.get(agent_id, pick("chuyên gia phân tích tài chính", "financial analyst"))
 
                 history_section = (
                     f"\nDebate history from previous rounds:\n{debate_history}\n"
                     if debate_history else ""
                 )
 
-                prompt = (
+                prompt = pick((
                     f"Bạn là {agent_id}, đóng vai nghiêm ngặt là {role_desc}. "
                     f"Đây là Vòng {rnd} của một cuộc tranh luận đa đại lý (multi-agent debate).\n\n"
                     f"Lộ trình suy luận hiện tại của bạn:\n{old_logic_str}\n"
@@ -197,7 +208,21 @@ class DebateAgent:
                     f"Chỉ nêu dữ kiện có nguồn; tin tức được cung cấp được phép dùng dù ngoài danh mục chỉ số. "
                     f"Phân biệt dữ kiện, suy luận và giả thuyết. Nêu cả cơ sở và giới hạn của tín hiệu hiện tại. "
                     f"Trả 1-3 claims theo schema, mỗi claim có citations với evidence_id và quote_id do code cung cấp."
-                )
+                ), (
+                    f"You are {agent_id}, strictly in the role of {role_desc}. "
+                    f"This is Round {rnd} of a multi-agent debate.\n\n"
+                    f"Your current reasoning path:\n{old_logic_str}\n"
+                    f"{history_section}"
+                    f"\nCurrent signal: {out.get('signal')}. Rebuttal strength: {rebuttal:.3f}.\n"
+                    f"Proposed confidence after the rebuttal: {conf:.3f}; it applies only if your claims pass the source check.\n"
+                    f"Update your argument based on the debate history and new evidence. "
+                    f"IMPORTANT: Stay strictly within your area of expertise ({role_desc}). "
+                    f"The evidence list contains all of your sources AND those of the other agents; tell them apart by agent_id. "
+                    f"Earlier arguments/history are opinions, not verified evidence. "
+                    f"State only sourced facts; the supplied news may be used even outside the list of metrics. "
+                    f"Distinguish facts, inferences and hypotheses. State both the basis and the limits of the current signal. "
+                    f"Return 1-3 claims following the schema, each with citations giving the evidence_id and quote_id supplied by code."
+                ))
                 if self.allow_flip:
                     prompt += " " + FLIP_TASK_NOTE
 
