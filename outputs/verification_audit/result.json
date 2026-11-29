@@ -1,0 +1,49 @@
+{
+ "debate_days": 170,
+ "stats": {
+  "rca": {
+   "attempts:1": 147,
+   "attempts:2": 23,
+   "code_check_failures": 17,
+   "items": 170,
+   "status:accepted": 161,
+   "status:json_invalid": 1,
+   "status:rejected": 8,
+   "type:fact": 326,
+   "type:hypothesis": 142,
+   "type:inference": 15,
+   "verdict:contradicted": 7,
+   "verdict:supported": 511,
+   "verdict:unsupported": 7
+  },
+  "debate": {
+   "attempts:1": 914,
+   "attempts:2": 106,
+   "code_check_failures": 82,
+   "items": 1020,
+   "status:accepted": 974,
+   "status:json_invalid": 2,
+   "status:rejected": 44,
+   "type:fact": 1663,
+   "type:hypothesis": 422,
+   "type:inference": 716,
+   "verdict:contradicted": 21,
+   "verdict:supported": 2934,
+   "verdict:unsupported": 48
+  }
+ },
+ "citation_precision": {
+  "rca": {
+   "claims": 284,
+   "in_cited_lines": 97,
+   "none_in_cited_lines": 92,
+   "in_evidence": 284
+  },
+  "debate": {
+   "claims": 1148,
+   "in_cited_lines": 379,
+   "none_in_cited_lines": 413,
+   "in_evidence": 1148
+  }
+ }
+}

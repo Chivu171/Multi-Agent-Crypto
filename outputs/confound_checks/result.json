@@ -1,0 +1,346 @@
+{
+ "summary": {
+  "dev": {
+   "buy_and_hold": {
+    "mean_return": 0.11852213313220179,
+    "accuracy": null,
+    "directional_days": 3,
+    "btc_share": 1.0019560116057642
+   },
+   "ct_full": {
+    "mean_return": 0.11947446313959935,
+    "accuracy": 0.4875,
+    "directional_days": 80,
+    "btc_share": 0.7038777212072103
+   },
+   "ct_market_only": {
+    "mean_return": 0.0882933618733428,
+    "accuracy": 0.4583333333333333,
+    "directional_days": 120,
+    "btc_share": 0.3936269030844107
+   },
+   "ct_fixed_sizing": {
+    "mean_return": 0.10662990006410093,
+    "accuracy": 0.4875,
+    "directional_days": 80,
+    "btc_share": 0.8059561361543084
+   },
+   "ours": {
+    "mean_return": 0.08596111449510209,
+    "accuracy": 0.44954128440366975,
+    "directional_days": 109,
+    "btc_share": 0.547260238733676
+   },
+   "ours_no_decay": {
+    "mean_return": 0.08287150800234518,
+    "accuracy": 0.4152542372881356,
+    "directional_days": 118,
+    "btc_share": 0.6268425404041179
+   },
+   "ours_market_only": {
+    "mean_return": 0.12318039753539885,
+    "accuracy": 0.5138888888888888,
+    "directional_days": 72,
+    "btc_share": 0.40666005615342277
+   },
+   "ours_trend_filter": {
+    "mean_return": 0.08486240994145289,
+    "accuracy": 0.43283582089552236,
+    "directional_days": 67,
+    "btc_share": 0.5907468477218735
+   },
+   "ours_never_sell": {
+    "mean_return": 0.11219649992174856,
+    "accuracy": 0.4444444444444444,
+    "directional_days": 63,
+    "btc_share": 0.9676214525636819
+   }
+  },
+  "test": {
+   "buy_and_hold": {
+    "mean_return": 0.0774138277212646,
+    "accuracy": null,
+    "directional_days": 3,
+    "btc_share": 1.0019254629619325
+   },
+   "ct_full": {
+    "mean_return": 0.0570575451164426,
+    "accuracy": 0.49710982658959535,
+    "directional_days": 173,
+    "btc_share": 0.8084861086646197
+   },
+   "ct_market_only": {
+    "mean_return": -0.03347099510790633,
+    "accuracy": 0.5,
+    "directional_days": 172,
+    "btc_share": 0.4311749891953324
+   },
+   "ct_fixed_sizing": {
+    "mean_return": 0.06781435046262023,
+    "accuracy": 0.49710982658959535,
+    "directional_days": 173,
+    "btc_share": 0.8874031959143055
+   },
+   "ours": {
+    "mean_return": 0.003740083534427933,
+    "accuracy": 0.5306122448979592,
+    "directional_days": 147,
+    "btc_share": 0.4965512537226
+   },
+   "ours_no_decay": {
+    "mean_return": 0.012333137801517458,
+    "accuracy": 0.5365853658536586,
+    "directional_days": 164,
+    "btc_share": 0.5521435016234055
+   },
+   "ours_market_only": {
+    "mean_return": -0.0159118697788632,
+    "accuracy": 0.5289256198347108,
+    "directional_days": 121,
+    "btc_share": 0.4191991860064883
+   },
+   "ours_trend_filter": {
+    "mean_return": 0.09040043752603477,
+    "accuracy": 0.5294117647058824,
+    "directional_days": 85,
+    "btc_share": 0.6756522557172531
+   },
+   "ours_never_sell": {
+    "mean_return": 0.07392494994565228,
+    "accuracy": 0.5138888888888888,
+    "directional_days": 72,
+    "btc_share": 0.9377894950285143
+   }
+  },
+  "pooled": {
+   "buy_and_hold": {
+    "mean_return": 0.0979679804267332,
+    "accuracy": null,
+    "directional_days": 6,
+    "btc_share": 1.0019407372838482
+   },
+   "ct_full": {
+    "mean_return": 0.08826600412802098,
+    "accuracy": 0.49407114624505927,
+    "directional_days": 253,
+    "btc_share": 0.7561819149359149
+   },
+   "ct_market_only": {
+    "mean_return": 0.027411183382718234,
+    "accuracy": 0.4828767123287671,
+    "directional_days": 292,
+    "btc_share": 0.4124009461398715
+   },
+   "ct_fixed_sizing": {
+    "mean_return": 0.08722212526336058,
+    "accuracy": 0.49407114624505927,
+    "directional_days": 253,
+    "btc_share": 0.8466796660343069
+   },
+   "ours": {
+    "mean_return": 0.044850599014765014,
+    "accuracy": 0.49609375,
+    "directional_days": 256,
+    "btc_share": 0.5219057462281381
+   },
+   "ours_no_decay": {
+    "mean_return": 0.04760232290193132,
+    "accuracy": 0.4858156028368794,
+    "directional_days": 282,
+    "btc_share": 0.5894930210137618
+   },
+   "ours_market_only": {
+    "mean_return": 0.05363426387826783,
+    "accuracy": 0.5233160621761658,
+    "directional_days": 193,
+    "btc_share": 0.4129296210799555
+   },
+   "ours_trend_filter": {
+    "mean_return": 0.08763142373374383,
+    "accuracy": 0.4868421052631579,
+    "directional_days": 152,
+    "btc_share": 0.6331995517195632
+   },
+   "ours_never_sell": {
+    "mean_return": 0.09306072493370042,
+    "accuracy": 0.48148148148148145,
+    "directional_days": 135,
+    "btc_share": 0.9527054737960982
+   }
+  }
+ },
+ "tests": {
+  "dev": {
+   "ours_no_decay - ours": {
+    "diff": -0.0030896064927576536,
+    "ci95": [
+     -0.05342523732197428,
+     0.06666883648823407
+    ],
+    "p": 0.8686
+   },
+   "ours_no_decay - ct_full": {
+    "diff": -0.03660295513725468,
+    "ci95": [
+     -0.11543540095780212,
+     0.07013265095820678
+    ],
+    "p": 0.439
+   },
+   "ct_fixed_sizing - ct_full": {
+    "diff": -0.01284456307549875,
+    "ci95": [
+     -0.049184430750153184,
+     0.0290560246187564
+    ],
+    "p": 0.5746
+   },
+   "ours - ct_fixed_sizing": {
+    "diff": -0.020668785568998278,
+    "ci95": [
+     -0.12351816996871569,
+     0.08455106984310397
+    ],
+    "p": 0.695
+   }
+  },
+  "test": {
+   "ours_no_decay - ours": {
+    "diff": 0.008593054267090006,
+    "ci95": [
+     -0.02740180102499207,
+     0.06167612885563412
+    ],
+    "p": 0.6894
+   },
+   "ours_no_decay - ct_full": {
+    "diff": -0.04472440731492514,
+    "ci95": [
+     -0.1348993857596205,
+     0.02114390292091842
+    ],
+    "p": 0.1834
+   },
+   "ct_fixed_sizing - ct_full": {
+    "diff": 0.010756805346177326,
+    "ci95": [
+     -0.02132314206441467,
+     0.054499679742961396
+    ],
+    "p": 0.5274
+   },
+   "ours - ct_fixed_sizing": {
+    "diff": -0.06407426692819247,
+    "ci95": [
+     -0.2177042924453184,
+     0.03218228272497305
+    ],
+    "p": 0.2066
+   }
+  },
+  "pooled": {
+   "ours_no_decay - ours": {
+    "diff": 0.002751723887166176,
+    "ci95": [
+     -0.02869984945007533,
+     0.04546778026332572
+    ],
+    "p": 0.8638
+   },
+   "ours_no_decay - ct_full": {
+    "diff": -0.04066368122608991,
+    "ci95": [
+     -0.10087634874825863,
+     0.02039198361336229
+    ],
+    "p": 0.1694
+   },
+   "ct_fixed_sizing - ct_full": {
+    "diff": -0.0010438788646607116,
+    "ci95": [
+     -0.02571718822496513,
+     0.028710999011799913
+    ],
+    "p": 0.975
+   },
+   "ours - ct_fixed_sizing": {
+    "diff": -0.04237152624859538,
+    "ci95": [
+     -0.13529753915518208,
+     0.02978627959102485
+    ],
+    "p": 0.2446
+   }
+  }
+ },
+ "windows": {
+  "dev_feb_apr": {
+   "buy_and_hold": 0.21644384875713119,
+   "ct_full": 0.32333073458738304,
+   "ct_market_only": 0.23505282436862096,
+   "ct_fixed_sizing": 0.25125650011335643,
+   "ours": 0.22307864605892114,
+   "ours_no_decay": 0.23936804494174013,
+   "ours_market_only": 0.22188015132674788,
+   "ours_trend_filter": 0.2338897089246632,
+   "ours_never_sell": 0.22212058185200245
+  },
+  "dev_aug_sep": {
+   "buy_and_hold": 0.031149645372895662,
+   "ct_full": -0.046235790602935145,
+   "ct_market_only": -0.01606148879849334,
+   "ct_fixed_sizing": -0.02977236738124256,
+   "ours": -0.025341404022818148,
+   "ours_no_decay": -0.041655497668620645,
+   "ours_market_only": -0.007384380319745643,
+   "ours_trend_filter": -0.009720049378445839,
+   "ours_never_sell": 0.029695133834167553
+  },
+  "dev_dec_jan": {
+   "buy_and_hold": 0.10797290526657854,
+   "ct_full": 0.08132844543435014,
+   "ct_market_only": 0.045888750049900784,
+   "ct_fixed_sizing": 0.09840556746018891,
+   "ours": 0.06014610144920329,
+   "ours_no_decay": 0.050901976733916054,
+   "ours_market_only": 0.15504542159919432,
+   "ours_trend_filter": 0.030417570278141293,
+   "ours_never_sell": 0.08477378407907565
+  },
+  "bear": {
+   "buy_and_hold": -0.1560654600957373,
+   "ct_full": -0.11720681412688827,
+   "ct_market_only": -0.0849280456623015,
+   "ct_fixed_sizing": -0.13041757007398513,
+   "ours": -0.16630875771735154,
+   "ours_no_decay": -0.1883130313496284,
+   "ours_market_only": -0.1044226993058962,
+   "ours_trend_filter": -0.14606348660642055,
+   "ours_never_sell": -0.14752173925010292
+  },
+  "sideways": {
+   "buy_and_hold": -0.008305610153416798,
+   "ct_full": -0.01628938736712826,
+   "ct_market_only": 0.017600492611978602,
+   "ct_fixed_sizing": -0.013166634400544996,
+   "ours": 0.016161363139436613,
+   "ours_no_decay": 0.004597833857697964,
+   "ours_market_only": 0.02614120300456446,
+   "ours_trend_filter": 0.05128446430708333,
+   "ours_never_sell": -0.016212981203527987
+  },
+  "bull": {
+   "buy_and_hold": 0.3966125534129479,
+   "ct_full": 0.30466883684334434,
+   "ct_market_only": -0.03308543227339611,
+   "ct_fixed_sizing": 0.3470272558623908,
+   "ours": 0.16136764518119873,
+   "ours_no_decay": 0.2207146108964828,
+   "ours_market_only": 0.03054588696474214,
+   "ours_trend_filter": 0.3659803348774415,
+   "ours_never_sell": 0.38550957029058774
+  }
+ },
+ "decisions_changed_without_decay": 67,
+ "decisions": 340
+}

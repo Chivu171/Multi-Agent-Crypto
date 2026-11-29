@@ -48,6 +48,8 @@ outputs/baselines/cryptotrade/*/ours*/*
 !outputs/arbiter_sell_rule/
 !outputs/debate_audit/
 !outputs/eth_check/
+!outputs/confound_checks/
+!outputs/verification_audit/
 !outputs/baselines/cryptotrade/eth/*/
 outputs/baselines/cryptotrade/eth/*/*
 !outputs/baselines/cryptotrade/eth/*/rules.json
