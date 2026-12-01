@@ -42,7 +42,8 @@ resolving it: debate lowers the conflict score because agents grow less certain,
 Second, returns reflect exposure rather than prediction: every agent, CryptoTrade included, predicts direction at
 chance, and return follows how much Bitcoin a strategy holds. Third, patterns found after seeing the data need new
 data: the one post-hoc gain we found failed the pre-registered check. Trading agents should be judged on prediction and
-timing, not on return alone.\footnote{Code and data will be released upon publication.}
+timing, not on return alone.\footnote{Code, saved runs and analyses (anonymised for review):
+\url{https://anonymous.4open.science/r/explicit-conflict-llm-trading}}
 \end{abstract}
 
 % =====================================================================
@@ -445,7 +446,8 @@ data.
 
 \subsection{Pre-registered check on ETH}
 \label{sec:eth}
-Before downloading any ETH data, we committed a plan to the repository: the same six windows, systems, hypothesis and tests.
+Before downloading any ETH data, we committed a plan to the repository (\texttt{docs/eth\_preregistration.md}; commit
+history released with the paper): the same six windows, systems, hypothesis and tests.
 CryptoTrade's ETH files reproduce all 15 ETH rule results of its Table~2, and both systems run unchanged except for the
 asset name.
 
