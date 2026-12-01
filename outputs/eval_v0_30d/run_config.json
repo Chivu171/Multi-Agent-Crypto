@@ -45,7 +45,7 @@
     }
   },
   "code_sha256": {
-    "/Users/tranchivu/Documents/GitHub/Multi-Agent-Crypto/scripts/evaluate_direction.py": "9f6a814196a92b5a08776646a995153388edac171c71c1305100331637b9fb75",
+    "scripts/evaluate_direction.py": "9f6a814196a92b5a08776646a995153388edac171c71c1305100331637b9fb75",
     "agents/financial_agent.py": "b1d504ffed79f35a7fc5fbd6bc95a28bd32693a8e717dbd633b01132a6885743",
     "agents/market_agent.py": "6cb32295ed5e7b89ffc8d481a827de713ec503ff7283b8a214a519e36d5965a7",
     "agents/validator_agent.py": "b88a9f07ae5333675baa3f2c853371731cc6fd5f49a0f2eb93257aa7aa931a82",
