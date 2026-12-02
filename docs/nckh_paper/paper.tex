@@ -54,8 +54,9 @@ signals are noisy and frequently disagree, for instance an overbought RSI alongs
 (LLMs) can read numbers and text together, and a growing line of work builds trading agents on top of
 them~\citep{yu2023finmem,yu2024fincon,xiao2024tradingagents,li2024cryptotrade}. CryptoTrade~\citep{li2024cryptotrade},
 the reference agent for cryptocurrency, asks one LLM to analyse prices and on-chain data, another to analyse news,
-and a trader LLM to read both analyses and act. When the analyses disagree, the trader resolves the conflict inside one
-prompt: disagreement is never measured, explained or contested.
+and a trader LLM to read both analyses, together with a reflection on its recent trades, and act. When the analyses
+disagree, the trader settles the conflict in a brief free-text rationale within one prompt: nothing measures the
+disagreement, and neither analyst can defend or revise its view.
 
 Work on multi-agent debate suggests a different design. Letting several LLM instances critique each other improves
 factuality and reasoning~\citep{du2024debate,liang2024divergent}, and MADAM-RAG~\citep{wang2025madamrag} shows that
